@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Target, Flame, Trophy, Clock, ArrowRight, CheckCircle2, XCircle, Play, Zap, BarChart3 } from 'lucide-react'
 import { useStore } from '@/store/useStore'
 import { questions } from '@/data/questions'
-import { CATEGORY_CONFIG } from '@/data/types'
+import { CATEGORY_CONFIG, SELF_ASSESSMENT_CONFIG } from '@/data/types'
 import { useNavigate } from 'react-router-dom'
 
 export default function Review() {
@@ -102,7 +102,7 @@ export default function Review() {
 
         {Object.keys(stats.categoryStats).length > 0 && (
           <div className="bg-[#1a1a2e] rounded-2xl border border-white/5 p-5">
-            <p className="text-white/60 text-sm font-medium mb-4">分类卡壳率</p>
+            <p className="text-white/60 text-sm font-medium mb-4">分类统计</p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               {Object.entries(CATEGORY_CONFIG).map(([key, config]) => {
                 const catStat = stats.categoryStats[key]
@@ -129,6 +129,9 @@ export default function Review() {
                     </div>
                     <p className="text-xs" style={{ color: config.color }}>{config.label}</p>
                     <p className="text-white/30 text-[10px]">{catStat ? `${catStat.count}次` : '暂无'}</p>
+                    {catStat && catStat.selfInsufficientRate > 0 && (
+                      <p className="text-[#ff1744] text-[10px] mt-1">自评不足 {catStat.selfInsufficientRate}%</p>
+                    )}
                   </div>
                 )
               })}
@@ -333,6 +336,17 @@ export default function Review() {
                           {record.stuckCount > 0 && (
                             <span className="text-[#ff1744] text-xs">卡壳×{record.stuckCount}</span>
                           )}
+                          {record.selfAssessment && (() => {
+                            const saConfig = SELF_ASSESSMENT_CONFIG[record.selfAssessment]
+                            return (
+                              <span
+                                className="text-[10px] px-1.5 py-0.5 rounded-full font-medium"
+                                style={{ backgroundColor: `${saConfig.color}15`, color: saConfig.color }}
+                              >
+                                {saConfig.label}
+                              </span>
+                            )
+                          })()}
                         </div>
                       </div>
                       <span className="text-white/20 text-xs shrink-0">

@@ -2,6 +2,7 @@ export type Category = 'self-intro' | 'project' | 'conflict' | 'resignation'
 export type StructureType = 'STAR' | 'compare' | 'conclusion-first'
 export type Difficulty = 1 | 2 | 3
 export type TimeLimit = 30 | 60 | 90
+export type SelfAssessment = 'sufficient' | 'average' | 'insufficient' | null
 
 export interface Question {
   id: string
@@ -21,6 +22,7 @@ export interface PracticeRecord {
   actualTime: number
   isTimeout: boolean
   stuckCount: number
+  selfAssessment: SelfAssessment
   completedAt: string
 }
 
@@ -67,3 +69,9 @@ export const TIME_LIMIT_OPTIONS: { value: TimeLimit; label: string }[] = [
   { value: 60, label: '60秒' },
   { value: 90, label: '90秒' },
 ]
+
+export const SELF_ASSESSMENT_CONFIG: Record<Exclude<SelfAssessment, null>, { label: string; color: string; icon: string }> = {
+  'sufficient': { label: '充分', color: '#00e676', icon: 'CheckCircle' },
+  'average': { label: '一般', color: '#ff9800', icon: 'MinusCircle' },
+  'insufficient': { label: '不足', color: '#ff1744', icon: 'XCircle' },
+}

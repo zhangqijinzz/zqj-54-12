@@ -6,11 +6,12 @@ import Timer from '@/components/Timer'
 import QuestionCard from '@/components/QuestionCard'
 import StructureHint from '@/components/StructureHint'
 import ResultModal from '@/components/ResultModal'
+import SelfAssessmentModal from '@/components/SelfAssessmentModal'
 import { useStore, getRandomQuestion, createPracticeRecord } from '@/store/useStore'
 import { questions } from '@/data/questions'
-import { CATEGORY_CONFIG, TIME_LIMIT_OPTIONS, TimeLimit, Question } from '@/data/types'
+import { CATEGORY_CONFIG, TIME_LIMIT_OPTIONS, TimeLimit, Question, SelfAssessment } from '@/data/types'
 
-type Phase = 'select' | 'ready' | 'answering' | 'result'
+type Phase = 'select' | 'ready' | 'answering' | 'self-assessment' | 'result'
 
 export default function TrainingField() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -23,6 +24,7 @@ export default function TrainingField() {
   const [stuckCount, setStuckCount] = useState(0)
   const [elapsedTime, setElapsedTime] = useState(0)
   const [showHint, setShowHint] = useState(false)
+  const [selfAssessment, setSelfAssessment] = useState<SelfAssessment>(null)
   const startTimeRef = useRef<number>(0)
   const qidRef = useRef<string | null>(null)
   const intensiveIdsRef = useRef<string[]>([])
@@ -83,13 +85,25 @@ export default function TrainingField() {
     setIsTimerRunning(false)
     const elapsed = Math.round((Date.now() - startTimeRef.current) / 1000)
     setElapsedTime(elapsed)
-    setPhase('result')
+    setSelfAssessment(null)
+    setPhase('self-assessment')
   }, [])
 
   const handleSubmit = useCallback(() => {
     setIsTimerRunning(false)
     const elapsed = Math.round((Date.now() - startTimeRef.current) / 1000)
     setElapsedTime(elapsed)
+    setSelfAssessment(null)
+    setPhase('self-assessment')
+  }, [])
+
+  const handleSelfAssessment = useCallback((assessment: SelfAssessment) => {
+    setSelfAssessment(assessment)
+    setPhase('result')
+  }, [])
+
+  const handleSkipSelfAssessment = useCallback(() => {
+    setSelfAssessment(null)
     setPhase('result')
   }, [])
 
@@ -138,13 +152,14 @@ export default function TrainingField() {
       answer,
       timeLimit,
       elapsedTime,
-      stuckCount
+      stuckCount,
+      selfAssessment
     )
     addPracticeRecord(record)
     if (stuckCount > 0) {
       addWeakPoint(currentQuestion.id)
     }
-  }, [currentQuestion, answer, timeLimit, elapsedTime, stuckCount, addPracticeRecord, addWeakPoint])
+  }, [currentQuestion, answer, timeLimit, elapsedTime, stuckCount, selfAssessment, addPracticeRecord, addWeakPoint])
 
   const handleAddWeakPoint = useCallback(() => {
     if (!currentQuestion) return
@@ -360,6 +375,12 @@ export default function TrainingField() {
             )}
           </motion.div>
         )}
+
+        <SelfAssessmentModal
+          isOpen={phase === 'self-assessment'}
+          onSelect={handleSelfAssessment}
+          onSkip={handleSkipSelfAssessment}
+        />
 
         {currentQuestion && (
           <ResultModal
